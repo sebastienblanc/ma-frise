@@ -12,7 +12,7 @@ window.UNITS = [
         credit: "Photographie d’Alfred Stieglitz, 1917 · domaine public",
         reveal: "Un urinoir en porcelaine, signé « R. Mutt », envoyé à une exposition new-yorkaise sans jury. Refusé ! Duchamp démontre que choisir un objet suffit à en faire une œuvre : c'est le « readymade »." },
       related: [
-        ["l2", "Duchamp détourne encore un objet existant, mais cette fois il le modifie : quelques coups de crayon sur une image célèbre."],
+        ["l2", "Duchamp détourne un objet ordinaire ; au Cabaret Voltaire, Hugo Ball détourne les codes de la poésie en récitant des mots inventés."],
         ["l3", "Deux façons de bousculer les règles : Duchamp choisit un objet ordinaire, Malevitch peint une forme qui ne représente aucun objet."]
       ],
       cards: [
@@ -23,12 +23,15 @@ window.UNITS = [
         { t: "tf", q: "Duchamp pensait qu'une œuvre devait d'abord être belle.", a: false, e: "Il voulait un art « de l'idée », pas seulement « rétinien »." }
       ] },
     { id: "l2", title: "Dada, le rire face à la guerre", hook: {
-        work: "L.H.O.O.Q.", artist: "Marcel Duchamp", year: 1919,
-        description: "Sur une reproduction de la Joconde, deux traits changent le visage : une fine moustache et un petit bouc dessinés au crayon.",
-        source: "https://fr.wikipedia.org/wiki/L.H.O.O.Q.",
-        reveal: "Une carte postale de la Joconde avec moustache et bouc. Prononcée vite, le titre fait une blague grivoise. Dada se moque des icônes et d'un monde qui vient de produire la Première Guerre mondiale." },
+        work: "Hugo Ball en costume dada", artist: "Hugo Ball", year: 1916,
+        image: "images/hugo-ball.jpg", width: 507, height: 691,
+        description: "Sur une photo en noir et blanc, un homme porte un haut chapeau cylindrique et un costume de carton qui lui enveloppe le corps.",
+        source: "https://commons.wikimedia.org/wiki/File:Hugo_Ball_Cabaret_Voltaire.jpg",
+        credit: "Photographie d’archive, auteur inconnu · domaine public",
+        reveal: "En 1916, au Cabaret Voltaire de Zurich, Hugo Ball récite des poèmes faits de syllabes inventées. En pleine guerre, Dada bouscule les conventions, jusque dans le langage. En 1919, Duchamp joue lui aussi avec le non-sens et la provocation : il ajoute une moustache et un bouc à une reproduction de la Joconde, qu’il intitule L.H.O.O.Q.",
+        extra: { title: "Découvrir L.H.O.O.Q. de Duchamp", source: "https://fr.wikipedia.org/wiki/L.H.O.O.Q." } },
       related: [
-        ["l1", "Plutôt que de fabriquer un objet, Duchamp en change le contexte. Dans les deux œuvres, le titre et la signature font partie du détournement."]
+        ["l1", "Ball déjoue ce qu’on attend d’un poème ; Duchamp déjoue ce qu’on attend d’une sculpture en présentant un urinoir."]
       ],
       cards: [
         { t: "qcm", q: "Où naît Dada en 1916 ?", options: ["Paris", "Zurich", "New York", "Berlin"], a: 1, e: "Au Cabaret Voltaire, à Zurich, ville neutre pendant la guerre." },

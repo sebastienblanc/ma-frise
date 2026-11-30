@@ -125,6 +125,7 @@ function play(lesson) {
     step(1, `<h3>${esc(h.work)}</h3><div class="muted">${esc(h.artist)} · ${h.year}</div>
       <div class="fb">Tu as ressenti : ${esc(feel)}</div><p>${esc(h.reveal)}</p>
       ${h.credit ? `<small class="art-description">${sourceLink(h.credit)}</small>` : ""}
+      ${h.extra ? `<p class="art-description"><a href="${esc(h.extra.source)}" target="_blank" rel="noopener noreferrer">${esc(h.extra.title)} <span aria-hidden="true">↗</span></a></p>` : ""}
       <button class="btn primary" id="go">Continuer</button>
       <button class="btn ghost" id="revisit">${h.image ? "Revoir l’œuvre" : "Revoir la description"}</button>`);
     $("#go").onclick = next;
