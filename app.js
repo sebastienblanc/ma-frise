@@ -1,9 +1,25 @@
 const $ = s => document.querySelector(s);
 const app = $("#app"), topBar = $("#top");
 const KEY = "frise-save";
-const load = () => Object.assign({ done: [], xp: 0, streak: 0, last: "", emotions: [], frise: [], weak: [] }, JSON.parse(localStorage.getItem(KEY) || "{}"));
-let S = load();
-const save = () => localStorage.setItem(KEY, JSON.stringify(S));
+const S = { done: [], xp: 0, streak: 0, last: "", emotions: [], frise: [], weak: [] };
+let canSave = true;
+function storageError(error) {
+  canSave = false;
+  console.warn("Ma frise : sauvegarde locale indisponible.", error);
+}
+try {
+  Object.assign(S, JSON.parse(localStorage.getItem(KEY) || "{}"));
+} catch (error) {
+  storageError(error);
+}
+function save() {
+  if (!canSave) return;
+  try {
+    localStorage.setItem(KEY, JSON.stringify(S));
+  } catch (error) {
+    storageError(error);
+  }
+}
 const today = () => new Date().toISOString().slice(0, 10);
 const shuffle = a => a.map(x => [Math.random(), x]).sort((p, q) => p[0] - q[0]).map(x => x[1]);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -28,6 +44,7 @@ function home() {
   const ls = allLessons();
   const nextId = (ls.find(l => !S.done.includes(l.id)) || {}).id;
   app.innerHTML = `<h2>Ma frise</h2>
+    ${canSave ? "" : '<p class="fb">Tu peux jouer, mais ta progression ne sera pas sauvegardée sur cet appareil.</p>'}
     <div class="frise">${S.frise.map(f => `<div style="background:${f.color}">${f.year}</div>`).join("") || '<span class="muted">Ta frise se remplit à chaque leçon.</span>'}</div>
     <div class="path">${UNITS.map(u => `
       <div class="unit ${u.lessons.length ? "" : "locked"}" style="background:${u.color}">
@@ -141,5 +158,8 @@ function play(lesson) {
   hook();
 }
 
-if ("serviceWorker" in navigator && location.protocol !== "file:") navigator.serviceWorker.register("sw.js");
 home();
+if ("serviceWorker" in navigator && location.protocol !== "file:") {
+  navigator.serviceWorker.register("sw.js").catch(error =>
+    console.warn("Ma frise : mode hors ligne indisponible.", error));
+}
