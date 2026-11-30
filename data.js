@@ -84,7 +84,50 @@ window.UNITS = [
         { t: "order", q: "Remets dans l'ordre chronologique", items: [["Fountain", "1917"], ["Number 1", "1950"], ["Orange et jaune", "1956"]], e: "De la rupture conceptuelle à l'émotion abstraite." }
       ] }
   ] },
-  { id: "u3", title: "Pop & Nouveau Réalisme", years: "années 60", color: "#ffbe0b", lessons: [] },
+  { id: "u3", title: "Pop & Nouveau Réalisme", years: "années 60", color: "#ffbe0b", lessons: [
+    { id: "l6", title: "Une sculpture qui ne dure qu’un soir", hook: {
+        work: "Homage to New York", artist: "Jean Tinguely", year: 1960,
+        description: "Dans un jardin, une grande machine de bric et de broc s’agite : roues, morceaux de métal et objets récupérés entrent en mouvement.",
+        source: "https://www.moma.org/collection/works/81174",
+        reveal: "Dans le jardin du MoMA, Tinguely met en marche une machine conçue pour s’autodétruire. Elle ne se détruit que partiellement, mais ce qui compte, c’est le spectacle de sa transformation. La même année, Tinguely participe à la fondation du Nouveau Réalisme, dont les artistes font entrer des fragments du quotidien dans l’art." },
+      related: [
+        ["l1", "Duchamp choisit un objet manufacturé ; Tinguely assemble des objets récupérés et les met en mouvement."],
+        ["l7", "Tinguely récupère des objets, Warhol en peint l’image : deux façons de faire entrer le quotidien dans l’art."]
+      ],
+      cards: [
+        { t: "qcm", q: "Que devait faire la machine une fois mise en marche ?", options: ["Peindre un portrait", "S’autodétruire", "Fonctionner sans interruption"], a: 1, e: "Son démantèlement faisait partie de l’œuvre, même s’il n’a été que partiel." },
+        { t: "tf", q: "Le mouvement et la durée font partie de l’œuvre.", a: true, e: "Une photo montre la machine, mais pas ce qui s’est produit quand elle a démarré." },
+        { t: "qcm", q: "Qu’est-ce qui rapproche Tinguely du Nouveau Réalisme ?", options: ["Le retour à la peinture d’histoire", "L’imitation fidèle de la nature", "L’usage d’objets et de matériaux du quotidien"], a: 2, e: "Il prélève des objets du monde réel et les transforme en sculpture." }
+      ] },
+    { id: "l7", title: "Quand le supermarché entre au musée", hook: {
+        work: "Campbell’s Soup Cans", artist: "Andy Warhol", year: 1962,
+        description: "Des boîtes de soupe rouges et blanches se succèdent. Leurs étiquettes semblent identiques, jusqu’à ce qu’on remarque que les noms des saveurs changent.",
+        source: "https://www.moma.org/collection/works/79809",
+        reveal: "Warhol peint 32 toiles, une pour chaque variété de soupe Campbell’s alors proposée. Leur première présentation, sur une étagère étroite, rappelle un rayon de magasin. Le Pop Art s’empare ainsi d’images banales : emballages, publicités ou bandes dessinées." },
+      related: [
+        ["l8", "Warhol emprunte au supermarché, Lichtenstein à la bande dessinée : tous deux agrandissent la place des images populaires au musée."],
+        ["l1", "Duchamp présente un objet manufacturé ; Warhol peint son équivalent visuel, l’emballage familier d’un produit de masse."]
+      ],
+      cards: [
+        { t: "qcm", q: "Qu’est-ce qui varie d’une toile à l’autre ?", options: ["L’arrière-plan", "La taille de la toile", "La variété de soupe"], a: 2, e: "Une même apparence d’ensemble, 32 variétés : c’est la répétition qui rend les écarts visibles." },
+        { t: "tf", q: "Warhol expose ici de vraies boîtes de soupe.", a: false, e: "Ce sont des toiles peintes, pas des produits posés sur une étagère de supermarché." },
+        { t: "qcm", q: "À quel courant rattache-t-on cette série ?", options: ["Au Pop Art", "Au suprématisme", "À l’expressionnisme abstrait"], a: 0, e: "Le Pop Art puise dans les images de la consommation et des médias." }
+      ] },
+    { id: "l8", title: "Une case de BD en format géant", hook: {
+        work: "Whaam!", artist: "Roy Lichtenstein", year: 1963,
+        description: "Sur deux grands panneaux, un avion tire à gauche, une explosion jaune et rouge remplit la droite. Des contours noirs et des points réguliers rappellent une bande dessinée imprimée.",
+        source: "https://www.tate.org.uk/art/artworks/lichtenstein-whaam-t00897",
+        reveal: "Lichtenstein s’inspire d’une image de bande dessinée et la recompose sur deux toiles : c’est un diptyque. Il imite les points de l’impression commerciale. Ce qu’on lirait en une seconde dans une BD devient une image devant laquelle on peut s’arrêter." },
+      related: [
+        ["l7", "Lichtenstein imite le langage de l’imprimé ; Warhol reprend celui de l’emballage. Tous deux transforment le familier en sujet de peinture."],
+        ["l3", "Chez Malevitch, la forme existe sans récit ; chez Lichtenstein, la disposition des formes guide l’œil d’une action à sa conséquence."]
+      ],
+      cards: [
+        { t: "qcm", q: "Que rappellent les points réguliers de la peinture ?", options: ["Des craquelures de la toile", "L’impression d’une bande dessinée", "Des projections de peinture au hasard"], a: 1, e: "Les points évoquent les procédés de reproduction des images imprimées." },
+        { t: "tf", q: "Un diptyque est une œuvre composée de deux panneaux.", a: true, e: "Ici, le regard passe du tir à l’explosion d’un panneau à l’autre." },
+        { t: "order", q: "Remets ces œuvres des années 1960 dans l’ordre", items: [["Homage to New York", "1960"], ["Campbell’s Soup Cans", "1962"], ["Whaam!", "1963"]], e: "Objets récupérés, emballages, bande dessinée : trois manières de prendre le quotidien pour matière." }
+      ] }
+  ] },
   { id: "u4", title: "Minimal & Conceptuel", years: "1965–75", color: "#8338ec", lessons: [] },
   { id: "u5", title: "Corps, performance, land art", years: "1960–80", color: "#06d6a0", lessons: [] },
   { id: "u6", title: "Années 80–2000", years: "1980–2000", color: "#ef476f", lessons: [] },

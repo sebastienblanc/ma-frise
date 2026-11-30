@@ -61,6 +61,7 @@ function home() {
   const ls = allLessons();
   const nextId = (ls.find(l => !S.done.includes(l.id)) || {}).id;
   app.innerHTML = `<h2>Ma frise</h2>
+    ${nextId ? '<p class="muted">Termine le quiz pour débloquer la leçon suivante.</p>' : ""}
     ${canSave ? "" : '<p class="fb">Tu peux jouer, mais ta progression ne sera pas sauvegardée sur cet appareil.</p>'}
     <div class="frise">${S.frise.map(f => `<div style="background:${f.color}">${f.year}</div>`).join("") || '<span class="muted">Ta frise se remplit à chaque leçon.</span>'}</div>
     <div class="path">${UNITS.map(u => `
@@ -190,14 +191,17 @@ function play(lesson) {
       S.streak = S.last === y ? S.streak + 1 : 1; S.last = today();
     }
     save();
+    const nextLesson = allLessons().find(l => !S.done.includes(l.id));
     const secs = Math.round((Date.now() - startT) / 1000);
     stopTimer();
     app.innerHTML = `<h2>Bravo ! 🎉</h2><div class="fb">${ok}/${cards.length} réussies · +${gain} XP · ${Math.floor(secs / 60)} min ${secs % 60} s</div>
       <p>Ta frise s'enrichit : <b>${lesson.hook.year}</b> — ${esc(lesson.hook.work)}.</p>
       <div class="frise">${S.frise.map(f => `<div style="background:${f.color}">${f.year}</div>`).join("")}</div>
-      <button class="btn primary" id="home">Retour au parcours</button>
+      ${nextLesson ? `<button class="btn primary" id="next-lesson">Leçon suivante : ${esc(nextLesson.title)} →</button>` : ""}
+      <button class="btn ${nextLesson ? "ghost" : "primary"}" id="home">Retour au parcours</button>
       ${relatedGallery(lesson)}`;
     window.scrollTo(0, 0);
+    if (nextLesson) $("#next-lesson").onclick = () => play(nextLesson);
     $("#home").onclick = () => { home(); window.scrollTo(0, 0); };
   };
   hook();
