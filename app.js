@@ -1,5 +1,5 @@
 const $ = s => document.querySelector(s);
-const app = $("#app"), top = $("#top");
+const app = $("#app"), topBar = $("#top");
 const KEY = "frise-save";
 const load = () => Object.assign({ done: [], xp: 0, streak: 0, last: "", emotions: [], frise: [], weak: [] }, JSON.parse(localStorage.getItem(KEY) || "{}"));
 let S = load();
@@ -11,7 +11,7 @@ const allLessons = () => UNITS.flatMap(u => u.lessons.map(l => ({ ...l, unit: u 
 
 let timerId = null, startT = 0;
 function header(extra = "") {
-  top.innerHTML = `<span>🔥 ${S.streak}</span><span class="timer">${extra}</span><span>⭐ ${S.xp}</span>`;
+  topBar.innerHTML = `<span>🔥 ${S.streak}</span><span class="timer">${extra}</span><span>⭐ ${S.xp}</span>`;
 }
 function startTimer() {
   startT = Date.now();
