@@ -25,6 +25,23 @@ const shuffle = a => a.map(x => [Math.random(), x]).sort((p, q) => p[0] - q[0]).
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const allLessons = () => UNITS.flatMap(u => u.lessons.map(l => ({ ...l, unit: u })));
 
+function relatedGallery(lesson) {
+  const works = new Map(allLessons().map(l => [l.id, l.hook]));
+  return `<details class="gallery">
+    <summary>Œuvres à rapprocher <span class="muted">(${lesson.related.length})</span></summary>
+    <ul class="gallery-list">${lesson.related.map(([id, connection]) => {
+      const work = works.get(id);
+      return `<li class="fb">
+        ${work.image ? `<div class="art"><img src="${esc(work.image)}" width="${work.width}" height="${work.height}" alt="${esc(work.description)}" loading="lazy"></div>` : ""}
+        <h3>${esc(work.work)}</h3>
+        <div class="muted">${esc(work.artist)} · ${work.year}</div>
+        <p>${esc(connection)}</p>
+        <a href="${esc(work.source)}" target="_blank" rel="noopener noreferrer">${esc(work.credit || "Voir l’œuvre sur le site source")} <span aria-hidden="true">↗</span></a>
+      </li>`;
+    }).join("")}</ul>
+  </details>`;
+}
+
 let timerId = null, startT = 0;
 function header(extra = "") {
   topBar.innerHTML = `<span>🔥 ${S.streak}</span><span class="timer">${extra}</span><span>⭐ ${S.xp}</span>`;
@@ -178,8 +195,10 @@ function play(lesson) {
     app.innerHTML = `<h2>Bravo ! 🎉</h2><div class="fb">${ok}/${cards.length} réussies · +${gain} XP · ${Math.floor(secs / 60)} min ${secs % 60} s</div>
       <p>Ta frise s'enrichit : <b>${lesson.hook.year}</b> — ${esc(lesson.hook.work)}.</p>
       <div class="frise">${S.frise.map(f => `<div style="background:${f.color}">${f.year}</div>`).join("")}</div>
-      <button class="btn primary" id="home">Retour au parcours</button>`;
-    $("#home").onclick = home;
+      <button class="btn primary" id="home">Retour au parcours</button>
+      ${relatedGallery(lesson)}`;
+    window.scrollTo(0, 0);
+    $("#home").onclick = () => { home(); window.scrollTo(0, 0); };
   };
   hook();
 }
