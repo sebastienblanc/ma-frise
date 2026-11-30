@@ -66,41 +66,65 @@ function diary() {
 
 function play(lesson) {
   startTimer();
+  const h = lesson.hook;
   const review = shuffle(S.weak.length ? S.weak : allLessons().filter(l => S.done.includes(l.id)).flatMap(l => l.cards))
     .slice(0, 2).map(c => ({ ...c, review: true }));
   const cards = [...lesson.cards, ...review];
-  let i = 0, ok = 0;
+  let i = 0, ok = 0, feel = "";
+  let weak = [...S.weak];
   const total = cards.length + 2;
   const bar = n => `<div class="bar"><i style="width:${100 * n / total}%"></i></div>`;
+  const step = (n, contents) => {
+    app.innerHTML = `<button class="btn ghost lesson-back" id="leave">← Retour au parcours</button>${bar(n)}${contents}`;
+    $("#leave").onclick = () => { home(); window.scrollTo(0, 0); };
+    window.scrollTo(0, 0);
+  };
+  const sourceLink = text => `<a href="${esc(h.source)}" target="_blank" rel="noopener noreferrer">${esc(text)} <span aria-hidden="true">↗</span></a>`;
 
   const hook = () => {
-    const h = lesson.hook;
-    const bg = h.image ? `url(${h.image})` : `linear-gradient(135deg,${h.grad[0]},${h.grad[1]})`;
-    app.innerHTML = `${bar(0)}<div class="art" style="background-image:${bg}"><span>Regarde… 👀</span></div>
-      <h3>Qu'est-ce que tu ressens ?</h3><div class="chips">${EMOTIONS.map(e => `<button class="btn">${e}</button>`).join("")}</div>`;
+    step(0, `${h.image ? `<div class="art"><img id="work-image" width="${h.width}" height="${h.height}" alt="${esc(h.description)}"></div>` : ""}
+      <div class="fb art-description" id="work-description"${h.image ? " hidden" : ""}>
+        <strong>${h.image ? "L’image n’a pas pu se charger." : "Image non intégrée à cette leçon."}</strong>
+        <p>${esc(h.description)}</p>${sourceLink("Voir l’œuvre sur le site source")}
+      </div>
+      <h3>Qu'est-ce que tu ressens ?</h3>
+      <div class="chips">${EMOTIONS.map(e => `<button class="btn${e === feel ? " sel" : ""}">${esc(e)}</button>`).join("")}</div>`);
+    const image = $("#work-image");
+    if (image) {
+      const description = $("#work-description");
+      image.onerror = () => {
+        image.parentElement.hidden = true;
+        description.hidden = false;
+      };
+      image.src = h.image;
+    }
     app.querySelectorAll(".chips .btn").forEach(b => b.onclick = () => {
-      S.emotions.push({ work: h.work, artist: h.artist, feel: b.textContent }); reveal(b.textContent);
+      feel = b.textContent;
+      reveal();
     });
   };
-  const reveal = feel => {
-    const h = lesson.hook;
-    app.innerHTML = `${bar(1)}<h3>${esc(h.work)}</h3><div class="muted">${esc(h.artist)} · ${h.year}</div>
-      <div class="fb">Tu as ressenti : ${esc(feel)}</div><p>${esc(h.reveal)}</p><button class="btn primary" id="go">Continuer</button>`;
+  const reveal = () => {
+    step(1, `<h3>${esc(h.work)}</h3><div class="muted">${esc(h.artist)} · ${h.year}</div>
+      <div class="fb">Tu as ressenti : ${esc(feel)}</div><p>${esc(h.reveal)}</p>
+      ${h.credit ? `<small class="art-description">${sourceLink(h.credit)}</small>` : ""}
+      <button class="btn primary" id="go">Continuer</button>
+      <button class="btn ghost" id="revisit">${h.image ? "Revoir l’œuvre" : "Revoir la description"}</button>`);
     $("#go").onclick = next;
+    $("#revisit").onclick = hook;
   };
   const next = () => i < cards.length ? card(cards[i]) : end();
   const verdict = (c, good, extraHtml = "") => {
-    if (good) { ok++; S.weak = S.weak.filter(w => w.q !== c.q); }
-    else if (!S.weak.some(w => w.q === c.q)) S.weak.push({ ...c, review: undefined });
+    if (good) { ok++; weak = weak.filter(w => w.q !== c.q); }
+    else if (!weak.some(w => w.q === c.q)) weak.push({ ...c, review: undefined });
     app.insertAdjacentHTML("beforeend", `<div class="fb">${good ? "✅ Bien vu !" : "❌ Pas tout à fait."} ${esc(c.e)}</div>${extraHtml}<button class="btn primary" id="nx">Continuer</button>`);
     $("#nx").onclick = () => { i++; next(); };
   };
   const card = c => {
-    const head = `${bar(2 + i)}${c.review ? '<small class="muted">🔁 Révision</small>' : ""}<h3>${esc(c.q)}</h3>`;
+    const head = `${c.review ? '<small class="muted">🔁 Révision</small>' : ""}<h3>${esc(c.q)}</h3>`;
     if (c.t === "qcm" || c.t === "tf") {
       const opts = c.t === "tf" ? ["Vrai", "Faux"] : c.options;
       const ans = c.t === "tf" ? (c.a ? 0 : 1) : c.a;
-      app.innerHTML = head + opts.map((o, k) => `<button class="btn opt" data-k="${k}">${esc(o)}</button>`).join("");
+      step(2 + i, head + opts.map((o, k) => `<button class="btn opt" data-k="${k}">${esc(o)}</button>`).join(""));
       app.querySelectorAll(".opt").forEach(b => b.onclick = () => {
         app.querySelectorAll(".opt").forEach(x => { x.disabled = true; if (+x.dataset.k === ans) x.classList.add("ok"); });
         if (+b.dataset.k !== ans) b.classList.add("ko");
@@ -108,8 +132,8 @@ function play(lesson) {
       });
     } else if (c.t === "order") {
       const items = shuffle(c.items), picked = [];
-      app.innerHTML = head + `<p class="muted">Touche dans l'ordre, du plus ancien au plus récent.</p>` +
-        items.map((it, k) => `<button class="btn opt" data-k="${k}">${esc(it[0])}</button>`).join("");
+      step(2 + i, head + `<p class="muted">Touche dans l'ordre, du plus ancien au plus récent.</p>` +
+        items.map((it, k) => `<button class="btn opt" data-k="${k}">${esc(it[0])}</button>`).join(""));
       app.querySelectorAll(".opt").forEach(b => b.onclick = () => {
         b.disabled = true; b.classList.add("sel"); picked.push(items[+b.dataset.k]);
         b.textContent = `${picked.length}. ${b.textContent}`;
@@ -121,8 +145,8 @@ function play(lesson) {
     } else if (c.t === "match") {
       const rights = shuffle(c.pairs.map(p => p[1]));
       let left = null, right = null, done = 0, errors = 0;
-      app.innerHTML = head + `<div class="chips"><div>${c.pairs.map((p, k) => `<button class="btn L" data-v="${esc(p[0])}">${esc(p[0])}</button>`).join('<div style="height:10px"></div>')}</div>
-        <div>${rights.map(r => `<button class="btn R" data-v="${esc(r)}">${esc(r)}</button>`).join('<div style="height:10px"></div>')}</div></div>`;
+      step(2 + i, head + `<div class="chips"><div>${c.pairs.map(p => `<button class="btn L" data-v="${esc(p[0])}">${esc(p[0])}</button>`).join('<div style="height:10px"></div>')}</div>
+        <div>${rights.map(r => `<button class="btn R" data-v="${esc(r)}">${esc(r)}</button>`).join('<div style="height:10px"></div>')}</div></div>`);
       const pick = (b, side) => {
         app.querySelectorAll("." + side).forEach(x => x.classList.remove("sel"));
         b.classList.add("sel"); if (side === "L") left = b; else right = b;
@@ -140,6 +164,8 @@ function play(lesson) {
   const end = () => {
     const first = !S.done.includes(lesson.id);
     const gain = 10 + ok * 5;
+    S.emotions.push({ work: h.work, artist: h.artist, feel });
+    S.weak = weak;
     if (first) { S.done.push(lesson.id); S.frise.push({ year: lesson.hook.year, color: lesson.unit.color }); S.frise.sort((a, b) => a.year - b.year); }
     S.xp += gain;
     if (S.last !== today()) {

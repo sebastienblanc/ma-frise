@@ -1,11 +1,15 @@
 // Contenu du jeu. Types de cartes : qcm, tf, order, match.
-// `hook.image` est optionnel (laisser vide = ambiance colorée). Attention aux droits des images.
+// Les images intégrées sont accompagnées d'un crédit et d'un lien vers leur source.
 window.EMOTIONS = ["😮 Surpris", "😄 Amusé", "🤔 Perplexe", "😌 Apaisé", "😠 Agacé", "🌀 Fasciné"];
 
 window.UNITS = [
   { id: "u1", title: "Ruptures", years: "1910–1940", color: "#e4572e", lessons: [
-    { id: "l1", title: "Le urinoir qui a tout changé", hook: {
-        work: "Fountain", artist: "Marcel Duchamp", year: 1917, grad: ["#cfd8dc", "#78909c"],
+    { id: "l1", title: "Un objet qui change les règles", hook: {
+        work: "Fountain", artist: "Marcel Duchamp", year: 1917,
+        image: "images/fountain-stieglitz.jpg", width: 968, height: 1024,
+        description: "Sur une photo en noir et blanc, un urinoir en porcelaine blanche est posé à l'envers sur un socle. Une inscription manuscrite figure près de son bord.",
+        source: "https://commons.wikimedia.org/wiki/File:Duchamp_Fountaine.jpg",
+        credit: "Photographie d’Alfred Stieglitz, 1917 · domaine public",
         reveal: "Un urinoir en porcelaine, signé « R. Mutt », envoyé à une exposition new-yorkaise sans jury. Refusé ! Duchamp démontre que choisir un objet suffit à en faire une œuvre : c'est le « readymade »." },
       cards: [
         { t: "qcm", q: "Qu'est-ce qu'un « readymade » ?", options: ["Un tableau peint très vite", "Un objet manufacturé promu œuvre par le choix de l'artiste", "Une sculpture en bronze", "Une copie d'un chef-d'œuvre"], a: 1, e: "L'idée (le choix) compte plus que le geste manuel." },
@@ -15,7 +19,9 @@ window.UNITS = [
         { t: "tf", q: "Duchamp pensait qu'une œuvre devait d'abord être belle.", a: false, e: "Il voulait un art « de l'idée », pas seulement « rétinien »." }
       ] },
     { id: "l2", title: "Dada, le rire face à la guerre", hook: {
-        work: "L.H.O.O.Q.", artist: "Marcel Duchamp", year: 1919, grad: ["#ffe0b2", "#a1887f"],
+        work: "L.H.O.O.Q.", artist: "Marcel Duchamp", year: 1919,
+        description: "Sur une reproduction de la Joconde, deux traits changent le visage : une fine moustache et un petit bouc dessinés au crayon.",
+        source: "https://fr.wikipedia.org/wiki/L.H.O.O.Q.",
         reveal: "Une carte postale de la Joconde avec moustache et bouc. Prononcée vite, le titre fait une blague grivoise. Dada se moque des icônes et d'un monde qui vient de produire la Première Guerre mondiale." },
       cards: [
         { t: "qcm", q: "Où naît Dada en 1916 ?", options: ["Paris", "Zurich", "New York", "Berlin"], a: 1, e: "Au Cabaret Voltaire, à Zurich, ville neutre pendant la guerre." },
@@ -24,7 +30,11 @@ window.UNITS = [
         { t: "tf", q: "Dans L.H.O.O.Q., Duchamp a repeint entièrement la Joconde.", a: false, e: "Il a simplement ajouté moustache et bouc sur une reproduction." }
       ] },
     { id: "l3", title: "L'abstraction : peindre sans sujet", hook: {
-        work: "Carré noir sur fond blanc", artist: "Kasimir Malevitch", year: 1915, grad: ["#fafafa", "#212121"],
+        work: "Carré noir sur fond blanc", artist: "Kasimir Malevitch", year: 1915,
+        image: "images/black-square.jpg", width: 2494, height: 2500,
+        description: "Un carré noir légèrement irrégulier flotte sur un fond blanc. Un réseau de fines craquelures traverse sa surface.",
+        source: "https://commons.wikimedia.org/wiki/File:Malevich.black-square.jpg",
+        credit: "Première version, 1915 · Galerie Tretiakov · domaine public",
         reveal: "Un carré noir. Rien d'autre. Malevitch fonde le suprématisme : la peinture n'a plus à représenter le monde, elle existe pour elle-même. Il l'accroche comme une icône, dans l'angle haut de la salle." },
       cards: [
         { t: "qcm", q: "Malevitch appelle son mouvement…", options: ["Le suprématisme", "Le cubisme", "Le fauvisme", "Le surréalisme"], a: 0, e: "Suprématie de la sensation pure en art." },
@@ -35,7 +45,9 @@ window.UNITS = [
   ] },
   { id: "u2", title: "Après-guerre", years: "1945–1960", color: "#3a86ff", lessons: [
     { id: "l4", title: "Pollock : peindre avec tout le corps", hook: {
-        work: "Number 1 (Lavender Mist)", artist: "Jackson Pollock", year: 1950, grad: ["#b39ddb", "#37474f"],
+        work: "Number 1, 1950 (Lavender Mist)", artist: "Jackson Pollock", year: 1950,
+        description: "Des filaments noirs, blancs et gris s'entrecroisent sur toute la largeur d'une grande toile. L’œil ne trouve ni silhouette ni point central où s’arrêter.",
+        source: "https://www.nga.gov/artworks/55819-number-1-1950-lavender-mist",
         reveal: "Toile posée au sol, peinture versée et projetée : c'est le « dripping ». Le geste devient l'œuvre, d'où le terme « action painting ». New York prend à Paris le rôle de capitale de l'art." },
       cards: [
         { t: "qcm", q: "Comment Pollock peint-il ?", options: ["Toile au sol, peinture versée", "Au chevalet, au pinceau fin", "À l'aérographe", "Par collage uniquement"], a: 0, e: "Il tourne autour de la toile, dans la peinture." },
@@ -43,7 +55,9 @@ window.UNITS = [
         { t: "qcm", q: "« Action painting » signifie que…", options: ["Le geste fait partie de l'œuvre", "Le tableau est un film", "On peint en public uniquement", "On peint des scènes d'action"], a: 0, e: "La toile garde la trace de l'action." }
       ] },
     { id: "l5", title: "Rothko : la couleur qui enveloppe", hook: {
-        work: "Orange et jaune", artist: "Mark Rothko", year: 1956, grad: ["#ff8f00", "#b71c1c"],
+        work: "Orange et jaune", artist: "Mark Rothko", year: 1956,
+        description: "Deux grandes plages de couleur chaude se superposent sur une toile verticale. Leurs contours flous semblent se dissoudre dans le fond.",
+        source: "https://buffaloakg.org/artworks/k19568-orange-and-yellow",
         reveal: "De grands rectangles aux bords flous, pensés pour être vus de près. Rothko voulait que le spectateur ressente, et certains pleurent devant. Cela ressemble à ta façon de regarder l'art !" },
       cards: [
         { t: "qcm", q: "Rothko appartient au courant des…", options: ["Champs colorés (color field)", "Nouveaux réalistes", "Dadaïstes", "Pop artistes"], a: 0, e: "De larges champs de couleur, pour l'émotion pure." },
