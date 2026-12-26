@@ -1,7 +1,7 @@
 const $ = s => document.querySelector(s);
 const app = $("#app"), topBar = $("#top");
 const KEY = "frise-save";
-const S = { done: [], xp: 0, streak: 0, last: "", emotions: [], frise: [], weak: [] };
+const S = { done: [], xp: 0, streak: 0, last: "", emotions: [], frise: [], weak: [], stars: {} };
 let canSave = true;
 function storageError(error) {
   canSave = false;
@@ -23,10 +23,17 @@ function save() {
 const today = () => new Date().toISOString().slice(0, 10);
 const shuffle = a => a.map(x => [Math.random(), x]).sort((p, q) => p[0] - q[0]).map(x => x[1]);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-const allLessons = () => UNITS.flatMap(u => u.lessons.map(l => ({ ...l, unit: u })));
+const lessons = UNITS.flatMap(u => u.lessons.map(l => ({ ...l, unit: u })));
+const done = l => S.done.includes(l.id);
+const upcoming = () => lessons.find(l => !done(l));
+const collection = () => lessons.filter(done).sort((a, b) => a.hook.year - b.hook.year);
+const number = n => String(n).padStart(2, "0");
+const icon = name => `<svg class="icon ${name}" aria-hidden="true"><use href="#i-${name}"/></svg>`;
+const stars = n => `<span class="stars" aria-label="${n} sur 3 étoiles">${[1,2,3].map(k => `<span class="${k <= n ? "earned" : ""}">${icon("star")}</span>`).join("")}</span>`;
+const warning = () => canSave ? "" : '<p class="fb ko">Tu peux jouer, mais ta progression ne sera pas sauvegardée sur cet appareil.</p>';
 
 function relatedGallery(lesson) {
-  const works = new Map(allLessons().map(l => [l.id, l.hook]));
+  const works = new Map(lessons.map(l => [l.id, l.hook]));
   return `<details class="gallery">
     <summary>Œuvres à rapprocher <span class="muted">(${lesson.related.length})</span></summary>
     <ul class="gallery-list">${lesson.related.map(([id, connection]) => {
@@ -42,59 +49,143 @@ function relatedGallery(lesson) {
   </details>`;
 }
 
-let timerId = null, startT = 0;
-function header(extra = "") {
-  topBar.innerHTML = `<span>🔥 ${S.streak}</span><span class="timer">${extra}</span><span>⭐ ${S.xp}</span>`;
-}
-function startTimer() {
-  startT = Date.now();
+let timerId;
+function header(active = "path", wide = false) {
   clearInterval(timerId);
-  timerId = setInterval(() => {
-    const s = Math.floor((Date.now() - startT) / 1000);
-    header(`${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")} / 4:00`);
-  }, 1000);
+  const tabs = [["path", "Parcours", home], ["grid", "Collection", showCollection], ["book", "Carnet", diary]];
+  topBar.innerHTML = `<div class="shell">
+    <button class="brand">${icon("burst")}Ma frise</button>
+    ${active ? `<nav>${tabs.map(([id, label]) => `<button id="${id}" ${active === id ? 'aria-current="page"' : ""}>${icon(id)}${label}</button>`).join("")}</nav>` : '<span class="timer">0:00</span>'}
+    <div class="stats"><span title="Jours de suite" aria-label="${S.streak} jours de suite">${icon("fire")}${S.streak}</span>
+      <span>${icon("bolt")}${S.xp} XP</span></div></div>`;
+  $(".brand").onclick = home;
+  if (active) tabs.forEach(([id, , action]) => $("#" + id).onclick = action);
+  app.className = wide ? "wide" : "";
+  window.scrollTo(0, 0);
 }
-const stopTimer = () => { clearInterval(timerId); header(); };
+
+function challengeButton() {
+  return `<button class="btn challenge" id="challenge">${icon("bolt")}Défi chronologique ${icon("arrow")}</button>`;
+}
 
 function home() {
-  stopTimer(); header();
-  const ls = allLessons();
-  const nextId = (ls.find(l => !S.done.includes(l.id)) || {}).id;
-  app.innerHTML = `<h2>Ma frise</h2>
-    ${nextId ? '<p class="muted">Termine le quiz pour débloquer la leçon suivante.</p>' : ""}
-    ${canSave ? "" : '<p class="fb">Tu peux jouer, mais ta progression ne sera pas sauvegardée sur cet appareil.</p>'}
-    <div class="frise">${S.frise.map(f => `<div style="background:${f.color}">${f.year}</div>`).join("") || '<span class="muted">Ta frise se remplit à chaque leçon.</span>'}</div>
-    <div class="path">${UNITS.map(u => `
-      <div class="unit ${u.lessons.length ? "" : "locked"}" style="background:${u.color}">
-        <h3>${esc(u.title)}</h3><small>${esc(u.years)}${u.lessons.length ? "" : " · bientôt"}</small>
-        ${u.lessons.map(l => `<button class="lesson" data-id="${l.id}" ${S.done.includes(l.id) || l.id === nextId ? "" : "disabled"}>
-          <span class="dot">${S.done.includes(l.id) ? "✓" : "▶"}</span>${esc(l.title)}</button>`).join("")}
-      </div>`).join("")}</div>
-    <button class="btn ghost" id="diary">📓 Mon carnet d'émotions</button>`;
-  app.querySelectorAll(".lesson").forEach(b => b.onclick = () => play(ls.find(l => l.id === b.dataset.id)));
-  $("#diary").onclick = diary;
+  header("path", true);
+  const next = upcoming(), count = collection().length;
+  const u = next ? next.unit : UNITS[0];
+  app.innerHTML = `${warning()}
+    <section class="hero ${u.id === "u1" ? "dada" : ""}">
+      <div class="hero-copy">
+        <div class="eyebrow"><span>${next ? `Chapitre ${number(UNITS.indexOf(u) + 1)}` : "Parcours terminé"}</span>${next ? esc(u.years) : `${count} œuvres`}</div>
+        <h1 class="${u.title.length > 12 ? "long" : ""}">${next ? esc(u.title) : "Bravo !"}</h1>
+        <p>${next ? `<b>Niveau ${lessons.indexOf(next) + 1}</b> · ${esc(next.title)}` : "Ta frise est complète. À toi de replacer les œuvres !"}</p>
+        ${next ? `<button class="btn primary" id="start">${count ? "Continuer" : "Commencer"} ${icon("arrow")}</button>` : challengeButton()}
+      </div>
+      <img src="images/${u.id === "u1" ? "dada" : u.id}.webp" alt="">
+    </section>
+    <div class="section-title"><h2>Les chapitres</h2>
+      <div class="progress">${count} / ${lessons.length} niveaux <div class="bar"><i style="width:${100 * count / lessons.length}%"></i></div></div>
+    </div>
+    <div class="path">${UNITS.map((unit, i) => {
+      const completed = unit.lessons.filter(done).length;
+      const locked = !completed && unit !== next?.unit;
+      const status = locked ? "lock" : completed === unit.lessons.length ? "check" : "arrow";
+      return `<button class="unit ${status}" ${locked ? "disabled" : ""}>
+        <img src="images/${unit.id}.webp" alt="">
+        <span class="index">${number(i + 1)}</span><span class="status">${icon(status)}</span>
+        <strong>${esc(unit.title)}</strong>
+        <span class="meta">${esc(unit.years)}<span>${completed} / ${unit.lessons.length} niveaux</span></span>
+      </button>`;
+    }).join("")}</div>
+    <small class="muted">Termine chaque niveau pour débloquer le suivant.</small>`;
+  if (next) $("#start").onclick = () => play(next);
+  else $("#challenge").onclick = challenge;
+  app.querySelectorAll(".unit").forEach((b, i) => b.onclick = () => chapter(UNITS[i]));
+}
+
+function chapter(unit) {
+  header();
+  app.innerHTML = `<button class="back" id="back">← Parcours</button>
+    <img class="cover" src="images/${unit.id}.webp" alt="">
+    <div class="muted">Chapitre ${number(UNITS.indexOf(unit) + 1)} · ${esc(unit.years)}</div>
+    <h1>${esc(unit.title)}</h1>${lessons.filter(l => l.unit === unit).map(l => `
+      <button class="btn lesson" data-id="${l.id}" ${done(l) || l === upcoming() ? "" : "disabled"}>
+        <span class="index">${number(lessons.indexOf(l) + 1)}</span>${esc(l.title)}
+        ${S.stars[l.id] ? stars(S.stars[l.id]) : icon(done(l) ? "check" : l === upcoming() ? "arrow" : "lock")}
+      </button>`).join("")}`;
+  $("#back").onclick = home;
+  bindLessons();
+}
+
+function bindLessons() {
+  app.querySelectorAll(".lesson").forEach(b => b.onclick = () => play(lessons.find(l => l.id === b.dataset.id)));
+}
+
+function showCollection() {
+  header("grid");
+  const works = collection();
+  app.innerHTML = `<h1>Ma collection</h1>
+    ${works.length < 3 ? `<p>Termine trois niveaux pour débloquer le défi chronologique (${works.length}/3).</p>` : challengeButton()}
+    <div class="timeline">${works.map(l => `<button class="lesson" data-id="${l.id}">
+      <b>${l.hook.year}</b><span>${esc(l.hook.work)}<small>${esc(l.hook.artist)}</small></span>
+      ${S.stars[l.id] ? stars(S.stars[l.id]) : icon("check")}</button>`).join("")}</div>
+    <button class="btn ghost" id="back">Retour au parcours</button>`;
+  if (works.length >= 3) $("#challenge").onclick = challenge;
+  $("#back").onclick = home;
+  bindLessons();
 }
 
 function diary() {
-  app.innerHTML = `<h2>Carnet d'émotions</h2>` + (S.emotions.map(e =>
-    `<div class="fb"><b>${esc(e.work)}</b> <span class="muted">${esc(e.artist)}</span><br>${esc(e.feel)}</div>`).join("") || '<p class="muted">Rien encore.</p>') +
-    `<button class="btn primary" id="back">Retour</button>`;
+  header("book");
+  app.innerHTML = `<h1>Carnet d’émotions</h1>` + (S.emotions.slice().reverse().map(e =>
+    `<div class="fb"><b>${esc(e.work)}</b> <span class="muted">${esc(e.artist)}</span><br>${esc(e.feel)}</div>`).join("") || '<p>Choisis une émotion devant une œuvre et termine le niveau pour la retrouver ici.</p>') +
+    `<button class="btn ghost" id="back">Retour au parcours</button>`;
   $("#back").onclick = home;
 }
 
+function placement(target, pool) {
+  const [a, b] = shuffle(pool.filter(l => l !== target)).slice(0, 2)
+    .map(l => l.hook).sort((x, y) => x.year - y.year);
+  const h = target.hook;
+  return { t: "place", q: h.quizTitle || h.work, artist: h.artist, anchors: [a, b],
+    a: h.year < a.year ? 0 : h.year < b.year ? 1 : 2,
+    e: `${h.work} date de ${h.year}.` };
+}
+
+function challenge() {
+  const pool = collection();
+  runQuiz(null, shuffle(pool).slice(0, 5).map(l => placement(l, pool)));
+}
+
+const sameCard = (a, b) => a.q === b.q && JSON.stringify(a.items) === JSON.stringify(b.items);
 function play(lesson) {
-  startTimer();
-  const h = lesson.hook;
-  const review = shuffle(S.weak.length ? S.weak : allLessons().filter(l => S.done.includes(l.id)).flatMap(l => l.cards))
-    .slice(0, 2).map(c => ({ ...c, review: true }));
+  const previous = collection().filter(l => l !== lesson);
+  const candidates = previous.flatMap(l => l.cards);
+  const missed = candidates.filter(c => S.weak.some(w => sameCard(w, c)));
+  const review = shuffle(missed.length ? missed : candidates)
+    .slice(0, previous.length >= 2 ? 1 : 2).map(c => ({ ...c, review: true }));
   const cards = [...lesson.cards, ...review];
-  let i = 0, ok = 0, feel = "";
+  if (previous.length >= 2) cards.push(placement(lesson, previous));
+  runQuiz(lesson, cards);
+}
+
+function runQuiz(lesson, cards) {
+  header(null);
+  const startT = Date.now();
+  timerId = setInterval(() => {
+    const s = Math.floor((Date.now() - startT) / 1000);
+    $(".timer").textContent = `${Math.floor(s / 60)}:${number(s % 60)}`;
+  }, 1000);
+  const h = lesson?.hook;
+  let i = 0, ok = 0, feel = "", combo = 0, bonus = 0;
   let weak = [...S.weak];
-  const total = cards.length + 2;
+  const intro = lesson ? 2 : 0;
+  const total = cards.length + intro;
   const bar = n => `<div class="bar"><i style="width:${100 * n / total}%"></i></div>`;
   const step = (n, contents) => {
-    app.innerHTML = `<button class="btn ghost lesson-back" id="leave">← Retour au parcours</button>${bar(n)}${contents}`;
-    $("#leave").onclick = () => { home(); window.scrollTo(0, 0); };
+    app.innerHTML = `<div class="round"><button class="back" id="leave">← Quitter</button>
+      <b>${lesson ? `Niveau ${lessons.indexOf(lesson) + 1}` : "Défi chrono"}</b>
+      <span>${n + 1} / ${total}</span></div>${bar(n + 1)}${contents}`;
+    $("#leave").onclick = lesson ? home : showCollection;
     window.scrollTo(0, 0);
   };
   const sourceLink = text => `<a href="${esc(h.source)}" target="_blank" rel="noopener noreferrer">${esc(text)} <span aria-hidden="true">↗</span></a>`;
@@ -102,7 +193,9 @@ function play(lesson) {
   const hook = () => {
     step(0, `${h.image ? `<div class="art"><img id="work-image" width="${h.width}" height="${h.height}" alt="${esc(h.description)}"></div>` : ""}
       <div class="fb art-description" id="work-description"${h.image ? " hidden" : ""}>
-        <strong>${h.image ? "L’image n’a pas pu se charger." : "Image non intégrée à cette leçon."}</strong>
+        ${h.image ? "<strong>L’image n’a pas pu se charger.</strong>" : `
+          <img class="illustration" src="images/${h.illustration || lesson.id}.webp" alt="">
+          <small>Illustration du niveau · Imagine la scène…</small>`}
         <p>${esc(h.description)}</p>${sourceLink("Voir l’œuvre sur le site source")}
       </div>
       <h3>Qu'est-ce que tu ressens ?</h3>
@@ -133,17 +226,32 @@ function play(lesson) {
   };
   const next = () => i < cards.length ? card(cards[i]) : end();
   const verdict = (c, good, extraHtml = "") => {
-    if (good) { ok++; weak = weak.filter(w => w.q !== c.q); }
-    else if (!weak.some(w => w.q === c.q)) weak.push({ ...c, review: undefined });
-    app.insertAdjacentHTML("beforeend", `<div class="fb">${good ? "✅ Bien vu !" : "❌ Pas tout à fait."} ${esc(c.e)}</div>${extraHtml}<button class="btn primary" id="nx">Continuer</button>`);
+    combo = good ? combo + 1 : 0;
+    if (combo >= 2) bonus += 2;
+    if (good) { ok++; weak = weak.filter(w => !sameCard(w, c)); }
+    else if (c.t !== "place" && !weak.some(w => sameCard(w, c))) weak.push({ ...c, review: undefined });
+    app.insertAdjacentHTML("beforeend", `<div role="status" class="fb feedback ${good ? "ok" : "ko"}">
+      <b>${good ? "Bien vu ! +5 XP" : "Pas tout à fait."}${combo >= 2 ? ` · Série de ${combo} ! +2 XP` : ""}</b>
+      ${esc(c.e)}</div>${extraHtml}<button class="btn primary" id="nx">${i + 1 === cards.length ? "Voir mon score" : "Continuer"} ${icon("arrow")}</button>`);
     $("#nx").onclick = () => { i++; next(); };
+    $("#nx").focus({ preventScroll: true });
+    $("#nx").scrollIntoView({ block: "nearest" });
   };
   const card = c => {
-    const head = `${c.review ? '<small class="muted">🔁 Révision</small>' : ""}<h3>${esc(c.q)}</h3>`;
-    if (c.t === "qcm" || c.t === "tf") {
+    const head = `${c.review ? '<small class="muted">Révision</small>' : ""}<h2>${esc(c.q)}</h2>`;
+    if (["qcm", "tf", "place"].includes(c.t)) {
       const opts = c.t === "tf" ? ["Vrai", "Faux"] : c.options;
       const ans = c.t === "tf" ? (c.a ? 0 : 1) : c.a;
-      step(2 + i, head + opts.map((o, k) => `<button class="btn opt" data-k="${k}">${esc(o)}</button>`).join(""));
+      const option = (text, k) => `<button class="btn opt" data-k="${k}">${esc(text)}</button>`;
+      if (c.t === "place") {
+        const [a, b] = c.anchors;
+        const anchor = work => `<div class="anchor"><b>${work.year}</b>${esc(work.work)}</div>`;
+        step(intro + i, `<h2>Où placer cette œuvre ?</h2><div class="target"><strong>${esc(c.q)}</strong>${esc(c.artist)}</div>
+          <div class="slots">${option("Avant", 0)}${anchor(a)}${option("Entre les deux", 1)}${anchor(b)}${option("Après", 2)}</div>`);
+      } else {
+        const choices = opts.map(option);
+        step(intro + i, head + (c.t === "tf" ? choices : shuffle(choices)).join(""));
+      }
       app.querySelectorAll(".opt").forEach(b => b.onclick = () => {
         app.querySelectorAll(".opt").forEach(x => { x.disabled = true; if (+x.dataset.k === ans) x.classList.add("ok"); });
         if (+b.dataset.k !== ans) b.classList.add("ko");
@@ -151,7 +259,7 @@ function play(lesson) {
       });
     } else if (c.t === "order") {
       const items = shuffle(c.items), picked = [];
-      step(2 + i, head + `<p class="muted">Touche dans l'ordre, du plus ancien au plus récent.</p>` +
+      step(intro + i, head + `<p class="muted">Touche dans l'ordre, du plus ancien au plus récent.</p>` +
         items.map((it, k) => `<button class="btn opt" data-k="${k}">${esc(it[0])}</button>`).join(""));
       app.querySelectorAll(".opt").forEach(b => b.onclick = () => {
         b.disabled = true; b.classList.add("sel"); picked.push(items[+b.dataset.k]);
@@ -164,15 +272,22 @@ function play(lesson) {
     } else if (c.t === "match") {
       const rights = shuffle(c.pairs.map(p => p[1]));
       let left = null, right = null, done = 0, errors = 0;
-      step(2 + i, head + `<div class="chips"><div>${c.pairs.map(p => `<button class="btn L" data-v="${esc(p[0])}">${esc(p[0])}</button>`).join('<div style="height:10px"></div>')}</div>
-        <div>${rights.map(r => `<button class="btn R" data-v="${esc(r)}">${esc(r)}</button>`).join('<div style="height:10px"></div>')}</div></div>`);
+      const column = (values, side) => `<div>${values.map(v => `<button class="btn ${side}" data-v="${esc(v)}">${esc(v)}</button>`).join("")}</div>`;
+      step(intro + i, head + `<div class="chips pairs">${column(c.pairs.map(p => p[0]), "L")}${column(rights, "R")}</div>
+        <span class="muted" id="pair-status" role="status">Choisis un élément dans chaque colonne.</span>`);
       const pick = (b, side) => {
         app.querySelectorAll("." + side).forEach(x => x.classList.remove("sel"));
         b.classList.add("sel"); if (side === "L") left = b; else right = b;
         if (!left || !right) return;
-        const good = c.pairs.some(p => esc(p[0]) === left.dataset.v && esc(p[1]) === right.dataset.v);
-        if (good) { [left, right].forEach(x => { x.disabled = true; x.className = "btn ok"; }); done++; }
-        else { errors++; [left, right].forEach(x => x.classList.remove("sel")); }
+        const good = c.pairs.some(p => p[0] === left.dataset.v && p[1] === right.dataset.v);
+        if (good) {
+          [left, right].forEach(x => { x.disabled = true; x.className = "btn ok"; });
+          $("#pair-status").textContent = `${++done} / ${c.pairs.length} paires trouvées`;
+        } else {
+          errors++;
+          $("#pair-status").textContent = `${left.dataset.v} et ${right.dataset.v} ne vont pas ensemble. Réessaie !`;
+          [left, right].forEach(x => x.classList.remove("sel"));
+        }
         left = right = null;
         if (done === c.pairs.length) verdict(c, errors === 0);
       };
@@ -181,31 +296,45 @@ function play(lesson) {
     }
   };
   const end = () => {
-    const first = !S.done.includes(lesson.id);
-    const gain = 10 + ok * 5;
-    S.emotions.push({ work: h.work, artist: h.artist, feel });
-    S.weak = weak;
-    if (first) { S.done.push(lesson.id); S.frise.push({ year: lesson.hook.year, color: lesson.unit.color }); S.frise.sort((a, b) => a.year - b.year); }
+    const first = lesson && !done(lesson);
+    const gain = (lesson ? 10 : 0) + ok * 5 + bonus;
+    const rating = ok === cards.length ? 3 : ok * 3 >= cards.length * 2 ? 2 : ok ? 1 : 0;
+    if (lesson) {
+      S.stars[lesson.id] = Math.max(rating, S.stars[lesson.id] || 0);
+      S.emotions.push({ work: h.work, artist: h.artist, feel });
+      S.weak = weak;
+      if (first) {
+        S.done.push(lesson.id);
+        S.frise.push({ year: h.year, color: lesson.unit.color });
+        S.frise.sort((a, b) => a.year - b.year);
+      }
+    }
     S.xp += gain;
     if (S.last !== today()) {
       const y = new Date(Date.now() - 864e5).toISOString().slice(0, 10);
       S.streak = S.last === y ? S.streak + 1 : 1; S.last = today();
     }
     save();
-    const nextLesson = allLessons().find(l => !S.done.includes(l.id));
+    const nextLesson = lesson && upcoming();
     const secs = Math.round((Date.now() - startT) / 1000);
-    stopTimer();
-    app.innerHTML = `<h2>Bravo ! 🎉</h2><div class="fb">${ok}/${cards.length} réussies · +${gain} XP · ${Math.floor(secs / 60)} min ${secs % 60} s</div>
-      <p>Ta frise s'enrichit : <b>${lesson.hook.year}</b> — ${esc(lesson.hook.work)}.</p>
-      <div class="frise">${S.frise.map(f => `<div style="background:${f.color}">${f.year}</div>`).join("")}</div>
-      ${nextLesson ? `<button class="btn primary" id="next-lesson">Leçon suivante : ${esc(nextLesson.title)} →</button>` : ""}
-      <button class="btn ${nextLesson ? "ghost" : "primary"}" id="home">Retour au parcours</button>
-      ${relatedGallery(lesson)}`;
-    window.scrollTo(0, 0);
+    header(lesson ? "path" : "grid");
+    app.innerHTML = `${warning()}<section class="result">
+      ${stars(rating)}<h1>${first && !nextLesson ? "Frise complète !" : rating === 3 ? "Sans faute !" : lesson ? "Niveau terminé" : "Défi terminé"}</h1>
+      <b>${ok} / ${cards.length} réussies · +${gain} XP · ${Math.floor(secs / 60)} min ${secs % 60} s</b>
+      ${bonus ? `<small>dont ${bonus} XP de bonus de série</small>` : ""}</section>
+      ${lesson ? `<p>${first ? "Dans ta collection :" : "Œuvre revue :"} <b>${h.year}</b> — ${esc(h.work)}</p>` : ""}
+      ${first && collection().length === 3 ? "<b>Défi chronologique débloqué dans ta collection !</b>" : ""}
+      ${nextLesson ? `<button class="btn primary" id="next-lesson">Niveau suivant : ${esc(nextLesson.title)} ${icon("arrow")}</button>` : challengeButton()}
+      ${lesson ? '<button class="btn ghost" id="again">Rejouer ce niveau</button>' : ""}
+      <button class="btn ghost" id="home">Retour au parcours</button>
+      ${lesson ? relatedGallery(lesson) : ""}`;
     if (nextLesson) $("#next-lesson").onclick = () => play(nextLesson);
-    $("#home").onclick = () => { home(); window.scrollTo(0, 0); };
+    else $("#challenge").onclick = challenge;
+    if (lesson) $("#again").onclick = () => play(lesson);
+    $("#home").onclick = home;
   };
-  hook();
+  if (lesson) hook();
+  else next();
 }
 
 home();
