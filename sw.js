@@ -1,5 +1,7 @@
-const CACHE = "frise-v7";
-const FILES = ["./", "index.html", "style.css?v=5", "app.js?v=7", "data.js?v=7", "manifest.json", "icon.svg",
+const CACHE = "frise-v8";
+const FILES = ["./", "index.html", "style.css?v=8", "app.js?v=8", "data.js?v=8", "manifest.json", "icon.svg",
+  "dm-sans.woff2", "images/dada.webp", ...[1,2,3,4,5,6,7].map(n => `images/u${n}.webp`),
+  ...[5,6,7,9,11,14,16].map(n => `images/l${n}.webp`),
   "images/fountain-stieglitz.jpg", "images/black-square.jpg", "images/hugo-ball.jpg"];
 self.addEventListener("install", e => e.waitUntil(
   caches.open(CACHE).then(c => c.addAll(FILES.map(file => new Request(file, { cache: "reload" }))))));
